@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package cura.plugins.slots.time_estimate.v0.generate;
+
+import "cura/plugins/v0/printfeatures.proto";
+
+service TimeEstimateGenerateService {
+  rpc Call(CallRequest) returns (CallResponse) {}
+}
+
+message FirmwareConfig {
+  int32 gcode_flavor = 1;
+  // 4 axes X, Y, Z, E in mm/s
+  repeated double max_feedrate = 2;
+  // 4 axes X, Y, Z, E in mm/s^2
+  repeated double max_acceleration = 3;
+  double default_acceleration = 4;
+  double max_xy_jerk = 5;
+  double max_z_jerk = 6;
+  double max_e_jerk = 7;
+  double minimum_feedrate = 8;
+  double filament_diameter = 9;
+  bool corexy = 10;
+  double max_undercut_mm = 11;
+}
+
+message Position {
+  double x = 1;
+  double y = 2;
+  double z = 3;
+  double e = 4;
+}
+
+message LineMove {
+  Position target = 1;
+  double feedrate_mm_s = 2;
+  cura.plugins.v0.PrintFeature feature = 3;
+}
+
+message ArcMove {
+  Position target = 1;
+  double feedrate_mm_s = 2;
+  cura.plugins.v0.PrintFeature feature = 3;
+  double cx_mm = 4;
+  double cy_mm = 5;
+  double radius_mm = 6;
+  bool is_ccw = 7;
+}
+
+message BezierMove {
+  Position target = 1;
+  double feedrate_mm_s = 2;
+  cura.plugins.v0.PrintFeature feature = 3;
+  double p0x_mm = 4;
+  double p0y_mm = 5;
+  double p1x_mm = 6;
+  double p1y_mm = 7;
+  double p2x_mm = 8;
+  double p2y_mm = 9;
+  double p3x_mm = 10;
+  double p3y_mm = 11;
+}
+
+message PositionReset {
+  Position position = 1;
+}
+
+message Move {
+  oneof kind {
+    LineMove line = 1;
+    ArcMove arc = 2;
+    BezierMove bezier = 3;
+    PositionReset reset = 4;
+  }
+}
+
+message CallRequest {
+  FirmwareConfig firmware_config = 1;
+  repeated Move moves = 2;
+}
+
+message CallResponse {
+  bool handled = 1;
+  double total_time_sec = 2;
+  map<int32, double> feature_times_sec = 3;
+}
