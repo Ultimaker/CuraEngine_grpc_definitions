@@ -65,12 +65,28 @@ message PositionReset {
   Position position = 1;
 }
 
+message AccelerationChange {
+  double acceleration_mm_s2 = 1;
+}
+
+message JerkChange {
+  // m/s^3 for Cheetah/M215 flavors; mm/s for Marlin-style flavors
+  double xy_jerk = 1;
+}
+
+message UndercutChange {
+  double max_undercut_mm = 1;
+}
+
 message Move {
   oneof kind {
     LineMove line = 1;
     ArcMove arc = 2;
     BezierMove bezier = 3;
     PositionReset reset = 4;
+    AccelerationChange acceleration = 5;
+    JerkChange jerk = 6;
+    UndercutChange undercut = 7;
   }
 }
 
